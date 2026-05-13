@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>연봉 실수령액 계산기</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="container">
+    <header class="page-header">
+      <h1>연봉 실수령액 계산기</h1>
+      <p class="subtitle">
+        현재 연봉과 인상률을 입력하면 예상 월 실수령액과 공제 항목을 비교할 수 있습니다.
+      </p>
+    </header>
+
+    <!-- 입력 카드 -->
+    <section class="card input-card" aria-label="입력 영역">
+      <h2 class="card-title">입력 정보</h2>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="annualSalary">현재 연봉 (원)</label>
+          <input
+            type="text"
+            id="annualSalary"
+            inputmode="numeric"
+            placeholder="예: 56,400,000"
+            autocomplete="off"
+          />
+          <span class="hint">세전 연봉을 입력해 주세요.</span>
+        </div>
+
+        <div class="form-group">
+          <label for="familyCount">부양가족 수 (본인 포함)</label>
+          <input
+            type="number"
+            id="familyCount"
+            min="1"
+            step="1"
+            value="1"
+          />
+          <span class="hint">본인을 포함한 부양가족 수입니다. (최소 1명)</span>
+        </div>
+
+        <div class="form-group">
+          <label for="childCount">자녀 수 (20세 이하)</label>
+          <input
+            type="number"
+            id="childCount"
+            min="0"
+            step="1"
+            value="0"
+          />
+          <span class="hint">간이세액표 자녀 공제 기준으로 적용됩니다.</span>
+        </div>
+
+        <div class="form-group">
+          <label for="raiseRate">연봉 인상률 (%)</label>
+          <input
+            type="number"
+            id="raiseRate"
+            min="0"
+            step="0.1"
+            placeholder="예: 5"
+            value="0"
+          />
+          <span class="hint">0 이상의 숫자를 입력해 주세요.</span>
+        </div>
+      </div>
+
+      <div class="button-row">
+        <button type="button" id="calcBtn" class="primary-btn">계산하기</button>
+        <button type="button" id="resetBtn" class="ghost-btn">초기화</button>
+      </div>
+    </section>
+
+    <!-- 결과 영역 -->
+    <section class="results-grid" aria-label="계산 결과 영역">
+      <!-- 현재 연봉 카드 -->
+      <article class="card result-card" id="currentCard">
+        <h2 class="card-title">현재 연봉 기준</h2>
+
+        <div class="highlight-box">
+          <span class="highlight-label">월 실수령액</span>
+          <span class="highlight-value" id="currentNetMonthly">0 원</span>
+        </div>
+
+        <table class="result-table">
+          <tbody>
+            <tr>
+              <th>연봉</th>
+              <td id="currentAnnual">0 원</td>
+            </tr>
+            <tr>
+              <th>월 급여 총액</th>
+              <td id="currentGrossMonthly">0 원</td>
+            </tr>
+            <tr class="section-row">
+              <th colspan="2">공제 항목</th>
+            </tr>
+            <tr>
+              <th>국민연금</th>
+              <td id="currentPension">0 원</td>
+            </tr>
+            <tr>
+              <th>건강보험</th>
+              <td id="currentHealth">0 원</td>
+            </tr>
+            <tr>
+              <th>장기요양보험</th>
+              <td id="currentCare">0 원</td>
+            </tr>
+            <tr>
+              <th>고용보험</th>
+              <td id="currentEmployment">0 원</td>
+            </tr>
+            <tr>
+              <th>소득세</th>
+              <td id="currentIncomeTax">0 원</td>
+            </tr>
+            <tr>
+              <th>지방소득세</th>
+              <td id="currentLocalTax">0 원</td>
+            </tr>
+            <tr class="total-row">
+              <th>월 공제 합계</th>
+              <td id="currentDeductionTotal">0 원</td>
+            </tr>
+            <tr>
+              <th>연 실수령액</th>
+              <td id="currentNetAnnual">0 원</td>
+            </tr>
+          </tbody>
+        </table>
+      </article>
+
+      <!-- 인상 후 카드 -->
+      <article class="card result-card" id="raisedCard">
+        <h2 class="card-title">인상 후 연봉 기준</h2>
+
+        <div class="highlight-box">
+          <span class="highlight-label">월 실수령액</span>
+          <span class="highlight-value" id="raisedNetMonthly">0 원</span>
+        </div>
+
+        <table class="result-table">
+          <tbody>
+            <tr>
+              <th>인상률</th>
+              <td id="raisedRate">0 %</td>
+            </tr>
+            <tr>
+              <th>인상 후 연봉</th>
+              <td id="raisedAnnual">0 원</td>
+            </tr>
+            <tr>
+              <th>월 급여 총액</th>
+              <td id="raisedGrossMonthly">0 원</td>
+            </tr>
+            <tr class="section-row">
+              <th colspan="2">공제 항목</th>
+            </tr>
+            <tr>
+              <th>국민연금</th>
+              <td id="raisedPension">0 원</td>
+            </tr>
+            <tr>
+              <th>건강보험</th>
+              <td id="raisedHealth">0 원</td>
+            </tr>
+            <tr>
+              <th>장기요양보험</th>
+              <td id="raisedCare">0 원</td>
+            </tr>
+            <tr>
+              <th>고용보험</th>
+              <td id="raisedEmployment">0 원</td>
+            </tr>
+            <tr>
+              <th>소득세</th>
+              <td id="raisedIncomeTax">0 원</td>
+            </tr>
+            <tr>
+              <th>지방소득세</th>
+              <td id="raisedLocalTax">0 원</td>
+            </tr>
+            <tr class="total-row">
+              <th>월 공제 합계</th>
+              <td id="raisedDeductionTotal">0 원</td>
+            </tr>
+            <tr>
+              <th>연 실수령액</th>
+              <td id="raisedNetAnnual">0 원</td>
+            </tr>
+          </tbody>
+        </table>
+      </article>
+
+      <!-- 비교 카드 -->
+      <article class="card result-card compare-card" id="compareCard">
+        <h2 class="card-title">차이 비교</h2>
+
+        <div class="highlight-box accent">
+          <span class="highlight-label">월 실수령액 증가액</span>
+          <span class="highlight-value" id="diffNetMonthly">0 원</span>
+        </div>
+
+        <table class="result-table">
+          <tbody>
+            <tr>
+              <th>연봉 증가액</th>
+              <td id="diffAnnual">0 원</td>
+            </tr>
+            <tr>
+              <th>월 급여 총액 증가액</th>
+              <td id="diffGrossMonthly">0 원</td>
+            </tr>
+            <tr>
+              <th>월 공제 증가액</th>
+              <td id="diffDeduction">0 원</td>
+            </tr>
+            <tr class="total-row">
+              <th>연 실수령액 증가액</th>
+              <td id="diffNetAnnual">0 원</td>
+            </tr>
+          </tbody>
+        </table>
+      </article>
+    </section>
+
+    <!-- 안내 영역 -->
+    <footer class="notice">
+      <h3>계산 기준 안내</h3>
+      <p>
+        본 계산기는 입력값을 기준으로 한 예상 계산 결과입니다. 실제 급여 지급액은
+        회사의 급여 정책, 비과세 항목, 공제 기준, 최신 세법 및 4대보험 요율에
+        따라 달라질 수 있습니다.
+      </p>
+    </footer>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
